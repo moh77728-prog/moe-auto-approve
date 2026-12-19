@@ -1,0 +1,50 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>اعتماد النتيجة تلقائياً — إضافة Firefox</title>
+<style>
+  *{box-sizing:border-box}
+  body{margin:0;font-family:Tahoma,Arial,sans-serif;background:#f1f5f9;color:#0f172a;line-height:1.8}
+  .wrap{max-width:640px;margin:0 auto;padding:24px 16px}
+  .card{background:#fff;border:1px solid #e2e8f0;border-radius:16px;padding:22px;box-shadow:0 4px 18px #0001}
+  h1{font-size:22px;margin:0 0 6px}
+  .sub{color:#475569;margin:0 0 18px;font-size:14px}
+  ul{padding-right:20px;margin:10px 0 18px}
+  .btn{display:block;text-align:center;background:#1a56db;color:#fff;text-decoration:none;font-size:18px;font-weight:bold;padding:14px;border-radius:12px;margin:18px 0 6px}
+  .btn:hover{background:#1646b0}
+  .ver{text-align:center;color:#64748b;font-size:12px;margin-bottom:14px}
+  .note{background:#fef3c7;border:1px solid #fcd34d;border-radius:10px;padding:10px 12px;font-size:14px;margin-top:14px}
+  .warn{display:none;background:#fee2e2;border:1px solid #fca5a5;border-radius:10px;padding:10px 12px;font-size:14px;margin-bottom:12px}
+  ol{padding-right:20px;font-size:14px;color:#334155}
+  .by{text-align:center;color:#475569;font-size:13px;margin-top:18px}
+</style>
+</head>
+<body>
+<div class="wrap"><div class="card">
+  <h1>اعتماد النتيجة تلقائياً + تقرير المواد</h1>
+  <p class="sub">إضافة Firefox لصفحة «الاعتماد الداخلي للمدرسة» في بوابة وزارة التربية والتعليم</p>
+  <div class="warn" id="warn">هذه الإضافة تعمل على <b>Firefox على الحاسوب</b> فقط. افتح هذه الصفحة من Firefox.</div>
+  <ul>
+    <li>تضغط «اعتمد النتيجة» لكل المواد وتجيب «نعم» تلقائياً</li>
+    <li>تقرير بالصف والشعبة والمادة وعدد الطلاب، مع تصدير Excel</li>
+    <li>لا ترسل أي بيانات خارج متصفحك</li>
+  </ul>
+  <a class="btn" id="install" href="moe-auto-approve-4.4.xpi">تثبيت الإضافة في Firefox</a>
+  <div class="ver">الإصدار 4.4 — موقَّعة من Mozilla</div>
+  <ol>
+    <li>اضغط الزر أعلاه. إن ظهر شريط «منع الموقع من تثبيت البرامج» فاضغط <b>السماح</b>.</li>
+    <li>اضغط <b>إضافة</b> في نافذة التأكيد.</li>
+    <li>افتح صفحة الاعتماد الداخلي، وستجد دائرة زرقاء عليها رقم الإصدار.</li>
+  </ol>
+  <div class="note"><b>تنبيه:</b> الأداة تضغط «اعتمد النتيجة» فعلاً في حسابك. جرّبها أولاً على مادة أو مادتين، وأنت المسؤول عن أي اعتماد يتم بها.</div>
+  <div class="by">إعداد: محمد البوسعيدي — أخصائي أنظمة مدرسية</div>
+</div></div>
+<script>
+  if (!/Firefox\//.test(navigator.userAgent) || /Android|Mobile/.test(navigator.userAgent)) {
+    document.getElementById('warn').style.display = 'block';
+  }
+</script>
+</body>
+</html>

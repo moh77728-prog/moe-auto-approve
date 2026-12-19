@@ -16,6 +16,10 @@
 
 ## التثبيت (بدون Tampermonkey)
 
+صفحة التثبيت (تُفعَّل من GitHub Pages): https://moh77728-prog.github.io/moe-auto-approve/
+
+أو يدوياً:
+
 1. حمّل الملف الموقَّع من Mozilla: [`releases/moe-auto-approve-4.4.xpi`](releases/moe-auto-approve-4.4.xpi) (أو من صفحة Releases).
 2. افتحه في **Firefox على الحاسوب** (اسحبه إلى نافذة المتصفح) ثم اضغط «إضافة».
 3. افتح صفحة «الاعتماد الداخلي للمدرسة»، ستظهر دائرة زرقاء عليها رقم الإصدار.
