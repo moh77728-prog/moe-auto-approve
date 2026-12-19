@@ -2,49 +2,205 @@
 <html lang="ar" dir="rtl">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
-<title>اعتماد النتيجة تلقائياً — إضافة Firefox</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>اعتماد النتيجة تلقائياً — الاعتماد الداخلي للمدرسة</title>
 <style>
-  *{box-sizing:border-box}
-  body{margin:0;font-family:Tahoma,Arial,sans-serif;background:#f1f5f9;color:#0f172a;line-height:1.8}
-  .wrap{max-width:640px;margin:0 auto;padding:24px 16px}
-  .card{background:#fff;border:1px solid #e2e8f0;border-radius:16px;padding:22px;box-shadow:0 4px 18px #0001}
-  h1{font-size:22px;margin:0 0 6px}
-  .sub{color:#475569;margin:0 0 18px;font-size:14px}
-  ul{padding-right:20px;margin:10px 0 18px}
-  .btn{display:block;text-align:center;background:#1a56db;color:#fff;text-decoration:none;font-size:18px;font-weight:bold;padding:14px;border-radius:12px;margin:18px 0 6px}
-  .btn:hover{background:#1646b0}
-  .ver{text-align:center;color:#64748b;font-size:12px;margin-bottom:14px}
-  .note{background:#fef3c7;border:1px solid #fcd34d;border-radius:10px;padding:10px 12px;font-size:14px;margin-top:14px}
-  .warn{display:none;background:#fee2e2;border:1px solid #fca5a5;border-radius:10px;padding:10px 12px;font-size:14px;margin-bottom:12px}
-  ol{padding-right:20px;font-size:14px;color:#334155}
-  .by{text-align:center;color:#475569;font-size:13px;margin-top:18px}
+  :root { --g:#0f766e; --gd:#0b4f49; --bg:#f4f8f8; --card:#fff; --tx:#1f2d2d; --mut:#5f7070; --bd:#e3e8e8; --warn:#fff7e6; --warnb:#f1d9a6; --blue:#1a56db; }
+  @media (prefers-color-scheme: dark) { :root { --bg:#10191a; --card:#172224; --tx:#e6efee; --mut:#9bb0b0; --bd:#27393b; --warn:#2a2415; --warnb:#5c4a1c; } }
+  * { box-sizing:border-box; }
+  body { margin:0; background:var(--bg); color:var(--tx); font-family:Tahoma,Arial,sans-serif; line-height:1.9; }
+  main { max-width:660px; margin:0 auto; padding:24px 16px 40px; }
+  h1 { font-size:22px; margin:0 0 4px; }
+  .sub { color:var(--mut); margin:0 0 18px; font-size:14px; }
+  .card { background:var(--card); border:1px solid var(--bd); border-radius:16px; padding:16px 18px; margin-bottom:14px; }
+  .privacy { background:#e8f5f3; border-color:#b9ded9; }
+  @media (prefers-color-scheme: dark) { .privacy { background:#13302d; border-color:#245650; } }
+  .privacy h2 { font-size:15px; margin:0 0 4px; color:var(--g); }
+  .privacy p { margin:0; font-size:14px; }
+  .step { display:flex; gap:12px; align-items:flex-start; }
+  .num { flex:none; width:28px; height:28px; border-radius:50%; background:var(--g); color:#fff; display:flex; align-items:center; justify-content:center; font-size:14px; margin-top:2px; }
+  .step h2 { font-size:16px; margin:0 0 4px; }
+  .step p { margin:0; font-size:14px; color:var(--mut); }
+  .step > div:last-child { flex:1; min-width:0; }
+  .install { display:flex; flex-direction:column; align-items:center; padding:14px 0 4px; gap:6px; }
+  .btn { display:inline-block; background:#16a34a; color:#fff; text-decoration:none; padding:12px 34px; border-radius:999px; font-size:17px; font-weight:bold; }
+  .btn.off { background:#9aa8a8; pointer-events:none; }
+  .state { font-size:12px; color:var(--mut); }
+  .warn { background:var(--warn); border:1px solid var(--warnb); border-radius:12px; padding:10px 14px; font-size:14px; margin-bottom:14px; display:none; }
+  .method { font-size:17px; margin:22px 0 10px; color:var(--g); }
+  .method small { font-size:12px; color:var(--mut); font-weight:normal; margin-inline-start:6px; }
+  .copy { font-family:inherit; font-size:14px; background:var(--g); color:#fff; border:0; border-radius:10px; padding:7px 16px; cursor:pointer; margin-top:8px; }
+  .fake { font-size:12px; color:var(--mut); margin:6px 0 0; }
+  .notes h2 { font-size:15px; margin:0 0 6px; }
+  .notes ul { margin:0; padding-inline-start:20px; font-size:14px; color:var(--mut); }
+  .notes li { margin-bottom:2px; }
+  .notes b { color:var(--tx); }
+  .modes { margin:8px 0 0; padding:0; list-style:none; font-size:14px; color:var(--mut); }
+  .modes li { padding:8px 0; border-top:1px solid var(--bd); }
+  .modes li:first-child { border-top:0; }
+  .modes b { color:var(--tx); display:block; font-size:14.5px; }
+  .tag { display:inline-block; font-size:11.5px; border-radius:8px; padding:0 8px; margin-inline-start:6px; vertical-align:1px; font-weight:normal; }
+  .tag.act { background:#fbe7b8; color:#6e4a00; }
+  .tag.safe { background:#d6ebdd; color:#1b5e3a; }
+
+  /* معاينة اللوحة: ألوان ثابتة لأنها صورة للوحة الفعلية */
+  .shotwrap { position:relative; margin:10px 0 22px; }
+  .shot { margin:0; border:1px solid #b9c7c5; border-radius:14px; overflow:hidden; background:#fff; color:#1f2d2d; font-size:13px; direction:rtl; box-shadow:0 8px 26px rgba(18,48,59,.14); }
+  .shot .hd { display:flex; align-items:center; justify-content:space-between; background:#eaf0ef; border-bottom:1px solid #d3dddb; padding:8px 12px; font-weight:bold; font-size:14px; }
+  .shot .hd small { font-weight:normal; font-size:11px; color:#566b71; border:1px solid #bccbc9; border-radius:8px; padding:0 6px; margin-inline-start:6px; }
+  .shot .hd b { font-size:20px; font-weight:normal; color:#566b71; line-height:1; }
+  .shot .bd { padding:10px 12px 12px; }
+  .shot .ctx { margin:0 0 4px; color:#2e4a54; font-size:12px; }
+  .shot .sum { margin:0 0 8px; font-size:12px; display:flex; flex-wrap:wrap; gap:2px 12px; }
+  table.mx { width:100%; border-collapse:collapse; text-align:center; font-size:13px; }
+  .mx th, .mx td { border:1px solid #d3dddb; padding:3px 2px; }
+  .mx thead th { background:#eaf0ef; font-weight:bold; font-size:11.5px; }
+  .mx td.nm { text-align:right; padding-inline:7px; white-space:nowrap; }
+  .mx td.r { background:#f6d4d0; color:#8a2a20; font-weight:bold; }
+  .mx td.a { background:#fbe7b8; color:#6e4a00; font-weight:bold; }
+  .mx td.g { background:#d6ebdd; color:#1b5e3a; }
+  .mx tfoot td { background:#eaf0ef; font-weight:bold; }
+  .shot .legend { display:flex; flex-wrap:wrap; gap:2px 12px; font-size:11.5px; color:#566b71; margin:8px 0 0; }
+  .legend i { display:inline-block; width:10px; height:10px; border-radius:3px; margin-inline-end:4px; vertical-align:-1px; }
+  .shot .ft { background:#f6f9f8; border-top:1px solid #d3dddb; text-align:center; font-size:11px; color:#2e4a54; padding:5px; }
+  .bub { position:absolute; inset-inline-start:-8px; bottom:-18px; width:44px; height:44px; border-radius:50%; background:var(--blue); display:grid; place-items:center; box-shadow:0 4px 12px rgba(26,86,219,.35); }
+  .bub svg { width:22px; height:22px; }
+
+  footer { text-align:center; color:var(--mut); font-size:13px; margin-top:24px; line-height:1.8; }
+  footer b { color:var(--gd); font-size:15px; display:block; }
+  @media (prefers-color-scheme: dark) { footer b { color:#7fd1c8; } }
+  @media (max-width:420px) { .mx { font-size:12px; } .mx td.nm { padding-inline:4px; } .btn { padding:12px 26px; } }
+  :focus-visible { outline:3px solid #1b8fa0; outline-offset:3px; border-radius:8px; }
 </style>
 </head>
 <body>
-<div class="wrap"><div class="card">
-  <h1>اعتماد النتيجة تلقائياً + تقرير المواد</h1>
-  <p class="sub">إضافة Firefox لصفحة «الاعتماد الداخلي للمدرسة» في بوابة وزارة التربية والتعليم</p>
-  <div class="warn" id="warn">هذه الإضافة تعمل على <b>Firefox على الحاسوب</b> فقط. افتح هذه الصفحة من Firefox.</div>
-  <ul>
-    <li>تضغط «اعتمد النتيجة» لكل المواد وتجيب «نعم» تلقائياً</li>
-    <li>تقرير بالصف والشعبة والمادة وعدد الطلاب، مع تصدير Excel</li>
-    <li>لا ترسل أي بيانات خارج متصفحك</li>
-  </ul>
-  <a class="btn" id="install" href="moe-auto-approve-4.4.xpi">تثبيت الإضافة في Firefox</a>
-  <div class="ver">الإصدار 4.4 — موقَّعة من Mozilla</div>
-  <ol>
-    <li>اضغط الزر أعلاه. إن ظهر شريط «منع الموقع من تثبيت البرامج» فاضغط <b>السماح</b>.</li>
-    <li>اضغط <b>إضافة</b> في نافذة التأكيد.</li>
-    <li>افتح صفحة الاعتماد الداخلي، وستجد دائرة زرقاء عليها رقم الإصدار.</li>
-  </ol>
-  <div class="note"><b>تنبيه:</b> الأداة تضغط «اعتمد النتيجة» فعلاً في حسابك. جرّبها أولاً على مادة أو مادتين، وأنت المسؤول عن أي اعتماد يتم بها.</div>
-  <div class="by">إعداد: محمد البوسعيدي — أخصائي أنظمة مدرسية</div>
-</div></div>
+<main>
+  <h1>اعتماد النتيجة تلقائياً — الاعتماد الداخلي للمدرسة</h1>
+  <p class="sub">تعتمد مواد الصف من صفحة الاعتماد الداخلي في بوابة وزارة التربية والتعليم، وتُخرج تقريراً بالشعب التي بقي فيها طلاب بلا درجات.</p>
+
+  <div class="card privacy">
+    <h2>🔒 خصوصيتك أولاً</h2>
+    <p>هذه الإضافة لا ترسل أو تحفظ البيانات لأي طرف أو موقع خارج البوابة التعليمية. تعمل على صفحة الاعتماد الداخلي ونافذة تقرير الأسماء فقط، وتُحفظ التقارير في متصفحك وحده، وتحذفها متى شئت.</p>
+  </div>
+
+  <div class="warn" id="notff">⚠️ الإضافة تعمل على متصفح <b>فايرفوكس</b> على الحاسوب فقط. افتح فايرفوكس والصق هذا الرابط في شريط العنوان:<br><button class="copy" id="copy" type="button">انسخ الرابط</button></div>
+
+  <h2 class="method">التثبيت</h2>
+  <div class="card">
+    <div class="step"><div class="num">١</div><div>
+      <h2>إضافة فايرفوكس</h2>
+      <p>تثبيت مرة واحدة بدون أي برنامج آخر. اضغط الزر ثم وافق على «إضافة». وإن ظهر شريط «منع الموقع من تثبيت البرامج» فاضغط «السماح»، ويظهر مرة واحدة فقط.</p>
+      <div class="install">
+        <a class="btn off" id="inst" href="moe-auto-approve-4.4.xpi">ثبّت الإضافة</a>
+        <span class="state" id="state">جارٍ التحقق…</span>
+      </div>
+    </div></div>
+  </div>
+
+  <h2 class="method">كيف يظهر التقرير</h2>
+  <div class="card">
+    <div class="step"><div class="num">٢</div><div>
+      <h2>جدول المواد × الشعب</h2>
+      <p>لكل صف وفصل واختبار تقرير مستقل بألوان الحالة، ويُصدَّر إلى Excel.</p>
+      <div class="shotwrap"><div class="shot" aria-label="معاينة لوحة الأداة">
+        <div class="hd"><span>اعتماد النتائج<small>الإصدار 4.4</small></span><b aria-hidden="true">×</b></div>
+        <div class="bd">
+          <p class="ctx">الفصل الاول — التقويم المستمر — العاشر</p>
+          <div class="sum"><span>ناقصة: <b>4</b></span><span>مكتملة ومعتمدة: <b>1</b></span><span>طلاب بلا درجات: <b>47</b></span></div>
+          <table class="mx">
+            <thead><tr><th>المادة</th><th>1</th><th>2</th><th>3</th><th>4</th><th>5</th><th>المجموع</th></tr></thead>
+            <tbody>
+              <tr><td class="nm">الأحياء</td><td class="g">—</td><td class="a">3</td><td class="r">12</td><td class="g">—</td><td class="a">1</td><td>16</td></tr>
+              <tr><td class="nm">الفيزياء</td><td class="r">7</td><td class="g">—</td><td class="g">—</td><td class="a">2</td><td class="r">9</td><td>18</td></tr>
+              <tr><td class="nm">الكيمياء</td><td class="g">—</td><td class="g">—</td><td class="a">4</td><td class="g">—</td><td class="g">—</td><td>4</td></tr>
+              <tr><td class="nm">الرياضيات</td><td class="g">—</td><td class="a">1</td><td class="g">—</td><td class="r">8</td><td class="g">—</td><td>9</td></tr>
+              <tr><td class="nm">اللغة العربية</td><td class="g">—</td><td class="g">—</td><td class="g">—</td><td class="g">—</td><td class="g">—</td><td>0</td></tr>
+            </tbody>
+            <tfoot><tr><td class="nm">المجموع</td><td>7</td><td>4</td><td>16</td><td>10</td><td>10</td><td>47</td></tr></tfoot>
+          </table>
+          <p class="legend"><span><i style="background:#f6d4d0"></i>6 طلاب فأكثر</span><span><i style="background:#fbe7b8"></i>من 1 إلى 5</span><span><i style="background:#d6ebdd"></i>الشعبة مكتملة</span></p>
+        </div>
+        <div class="ft">إعداد: محمد البوسعيدي — أخصائي أنظمة مدرسية</div>
+      </div>
+      <div class="bub" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l5 5L19.5 7"/></svg></div>
+      </div>
+      <p class="fake">الأرقام وهمية لأغراض الشرح فقط.</p>
+    </div></div>
+  </div>
+
+  <div class="card notes">
+    <h2>ما الذي تفعله الأداة</h2>
+    <ul>
+      <li>تضغط <b>«اعتمد النتيجة»</b> للمواد التي حدّدتها، وتتجاوز ما اعتُمد مسبقاً.</li>
+      <li>إذا ظهرت رسالة عدم اكتمال الدرجات، تجيب «نعم» وتقرأ تقرير الأسماء وتحسب الشعب والأعداد.</li>
+      <li>تقرير تجميعي وآخر مفصل (الصف والشعبة والمادة والعدد) يُصدَّران إلى <b>Excel</b>.</li>
+      <li>لكل فصل واختبار وصف تقرير مستقل لا يختلط بغيره.</li>
+      <li>المادة التي لم يصل تقريرها تظهر <b>«لم تُفحص»</b>، وبزر واحد تُعاد وتُدمج نتيجتها.</li>
+      <li>إن اعتمدت مادة بنفسك فلن تتدخل ولن تغلق نافذة تقريرها.</li>
+    </ul>
+  </div>
+
+  <h2 class="method">طريقة الاستخدام</h2>
+  <div class="card">
+    <div class="step"><div class="num">١</div><div>
+      <h2>افتح الصفحة واعرض المواد</h2>
+      <p>افتح «الاعتماد الداخلي للمدرسة»، وستجد دائرة زرقاء عليها رقم الإصدار (اسحبها حيث شئت). اضغطها، واختر المرحلة والفصل والصف والاختبار، ثم اضغط «عرض المواد». كل صف عملية مستقلة.</p>
+    </div></div>
+  </div>
+
+  <div class="card">
+    <div class="step"><div class="num">٢</div><div>
+      <h2>اختر الوضع والمواد</h2>
+      <p>حدّد المواد بمربعات الاختيار، ثم اختر أحد الأوضاع:</p>
+      <ul class="modes">
+        <li><b>اعتماد الكل <span class="tag act">يضغط «اعتمد النتيجة» فعلاً</span></b>يعتمد المكتمل ويقرأ تقرير الناقص دون أن يعتمده.</li>
+        <li><b>تقرير المواد المعتمدة وغير المعتمدة <span class="tag safe">أقل تدخلاً</span></b>يعالج المواد التي بلا تاريخ فقط، ويسجّل بقية المواد بحالتها دون لمسها.</li>
+        <li><b>إلغاء اعتماد <span class="tag act">يغيّر حالة المواد</span></b>يلغي اعتماد المواد المحددة المعتمدة ويعرض ما أُلغي.</li>
+      </ul>
+    </div></div>
+  </div>
+
+  <div class="card">
+    <div class="step"><div class="num">٣</div><div>
+      <h2>ابدأ واقرأ التقرير</h2>
+      <p>اضغط «ابدأ». عند الانتهاء يظهر التقرير في اللوحة، وتصدّره إلى Excel أو تعيد فحص ما لم يُفحص.</p>
+    </div></div>
+  </div>
+
+  <div class="card notes">
+    <h2>ملاحظات مهمة</h2>
+    <ul>
+      <li>الأداة <b>تضغط «اعتمد النتيجة» فعلاً</b> في حسابك؛ جرّبها على مادة أو مادتين أولاً، والمسؤولية عن أي اعتماد عليك.</li>
+      <li>أداة مستقلة <b>غير تابعة لوزارة التربية والتعليم</b>.</li>
+      <li>تعمل على <b>فايرفوكس</b> فقط، ولا تتحدث تلقائياً؛ ثبّت الإصدار الجديد من هذه الصفحة، ورقم الإصدار ظاهر دائماً على الدائرة.</li>
+      <li>إن كان عندك سكربت Tampermonkey القديم لهذه الأداة فعطّله حتى لا يعمل الاثنان معاً.</li>
+      <li>إن توقفت عند مادة أو لم يصل تقريرها، اضغط «إعادة فحص المواد غير المفحوصة» في التقرير.</li>
+    </ul>
+  </div>
+
+  <footer>برمجة وتطوير<b>محمد سالم البوسعيدي</b>أخصائي أنظمة مدرسية<span style="display:block;margin-top:10px;font-size:12px;line-height:1.7;opacity:.75;font-weight:400">جميع الحقوق محفوظة © 2026 محمد سالم البوسعيدي. الأداة مجانية للاستخدام التعليمي، ويُمنع نسخ الكود أو تعديله أو إعادة نشره أو تضمينه في أداة أخرى دون إذن كتابي.</span></footer>
+</main>
 <script>
-  if (!/Firefox\//.test(navigator.userAgent) || /Android|Mobile/.test(navigator.userAgent)) {
-    document.getElementById('warn').style.display = 'block';
-  }
+(function () {
+  var isFF = /Firefox\//.test(navigator.userAgent) && !/Android|Mobile/.test(navigator.userAgent);
+  if (!isFF) document.getElementById('notff').style.display = 'block';
+  var cp = document.getElementById('copy');
+  cp.onclick = function () {
+    var url = location.href.split('#')[0];
+    function done() { cp.textContent = 'تم النسخ ✓'; setTimeout(function () { cp.textContent = 'انسخ الرابط'; }, 2500); }
+    function fallback() { var t = document.createElement('textarea'); t.value = url; document.body.appendChild(t); t.select(); try { document.execCommand('copy'); done(); } catch (e) { prompt('انسخ الرابط:', url); } t.remove(); }
+    if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(url).then(done, fallback); else fallback();
+  };
+  var btn = document.getElementById('inst'), st = document.getElementById('state');
+  fetch('moe-auto-approve-4.4.xpi', { method: 'HEAD', cache: 'no-store' }).then(function (r) {
+    var ct = r.headers.get('content-type') || '';
+    if (r.ok && ct.indexOf('html') < 0) {
+      st.textContent = isFF ? 'جاهزة للتثبيت' : 'متاحة في فايرفوكس على الحاسوب فقط';
+      if (isFF) btn.classList.remove('off');
+    } else { st.textContent = 'قيد التجهيز — ستتوفر قريباً'; }
+  }).catch(function () { st.textContent = 'قيد التجهيز — ستتوفر قريباً'; });
+})();
 </script>
 </body>
 </html>
