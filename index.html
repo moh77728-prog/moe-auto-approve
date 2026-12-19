@@ -92,7 +92,7 @@
       <h2>إضافة فايرفوكس</h2>
       <p>تثبيت مرة واحدة بدون أي برنامج آخر. اضغط الزر ثم وافق على «إضافة». وإن ظهر شريط «منع الموقع من تثبيت البرامج» فاضغط «السماح»، ويظهر مرة واحدة فقط.</p>
       <div class="install">
-        <a class="btn off" id="inst" href="moe-auto-approve-4.4.xpi">ثبّت الإضافة</a>
+        <a class="btn off" id="inst" href="releases/moe-auto-approve-4.4.xpi">ثبّت الإضافة</a>
         <span class="state" id="state">جارٍ التحقق…</span>
       </div>
     </div></div>
@@ -193,7 +193,7 @@
     if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(url).then(done, fallback); else fallback();
   };
   var btn = document.getElementById('inst'), st = document.getElementById('state');
-  fetch('moe-auto-approve-4.4.xpi', { method: 'HEAD', cache: 'no-store' }).then(function (r) {
+  fetch('releases/moe-auto-approve-4.4.xpi', { method: 'HEAD', cache: 'no-store' }).then(function (r) {
     var ct = r.headers.get('content-type') || '';
     if (r.ok && ct.indexOf('html') < 0) {
       st.textContent = isFF ? 'جاهزة للتثبيت' : 'متاحة في فايرفوكس على الحاسوب فقط';
