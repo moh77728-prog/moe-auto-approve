@@ -1,0 +1,39 @@
+{
+  "manifest_version": 3,
+  "name": "اعتماد النتيجة تلقائياً وتقرير المواد",
+  "version": "4.4",
+  "description": "يعتمد نتائج المواد تلقائياً في صفحة الاعتماد الداخلي للمدرسة ويُصدر تقريراً بالمواد والشعب وأعداد الطلاب مع تصدير Excel. إعداد: محمد البوسعيدي",
+  "author": "محمد البوسعيدي — أخصائي أنظمة مدرسية",
+  "icons": {
+    "48": "icons/icon48.png",
+    "96": "icons/icon96.png"
+  },
+  "browser_specific_settings": {
+    "gecko": {
+      "id": "moe-auto-approve@albusaidi.addon",
+      "strict_min_version": "140.0",
+      "data_collection_permissions": {
+        "required": [
+          "none"
+        ]
+      }
+    },
+    "gecko_android": {
+      "strict_min_version": "142.0"
+    }
+  },
+  "content_scripts": [
+    {
+      "matches": [
+        "*://moe.gov.om/*SchoolInternalApproval.aspx*",
+        "*://*.moe.gov.om/*SchoolInternalApproval.aspx*",
+        "*://re.moe.gov.om/ReportEngine/ViewReportPage.aspx*"
+      ],
+      "js": [
+        "content.js"
+      ],
+      "run_at": "document_start",
+      "world": "MAIN"
+    }
+  ]
+}
