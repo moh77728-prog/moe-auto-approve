@@ -1,0 +1,13 @@
+{
+  "addons": {
+    "moe-auto-approve@albusaidi.addon": {
+      "updates": [
+        {
+          "version": "4.5",
+          "update_link": "https://moh77728-prog.github.io/moe-auto-approve/releases/moe-auto-approve-4.5.xpi",
+          "update_hash": "sha256:cc81a32984c38bb45e1ee19024ff725a2dc74809110df60883b76eee08cc0e9b"
+        }
+      ]
+    }
+  }
+}

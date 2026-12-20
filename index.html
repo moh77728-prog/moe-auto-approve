@@ -92,7 +92,7 @@
       <h2>إضافة فايرفوكس</h2>
       <p>تثبيت مرة واحدة بدون أي برنامج آخر. اضغط الزر ثم وافق على «إضافة». وإن ظهر شريط «منع الموقع من تثبيت البرامج» فاضغط «السماح»، ويظهر مرة واحدة فقط.</p>
       <div class="install">
-        <a class="btn off" id="inst" href="releases/moe-auto-approve-4.4.xpi">ثبّت الإضافة</a>
+        <a class="btn off" id="inst" href="releases/moe-auto-approve-4.5.xpi">ثبّت الإضافة</a>
         <span class="state" id="state"></span>
       </div>
     </div></div>
@@ -104,7 +104,7 @@
       <h2>جدول المواد × الشعب</h2>
       <p>لكل صف وفصل واختبار تقرير مستقل بألوان الحالة، ويُصدَّر إلى Excel.</p>
       <div class="shotwrap"><div class="shot" aria-label="معاينة لوحة الأداة">
-        <div class="hd"><span>اعتماد النتائج<small>الإصدار 4.4</small></span><b aria-hidden="true">×</b></div>
+        <div class="hd"><span>اعتماد النتائج<small>الإصدار 4.5</small></span><b aria-hidden="true">×</b></div>
         <div class="bd">
           <p class="ctx">الفصل الاول — التقويم المستمر — العاشر</p>
           <div class="sum"><span>ناقصة: <b>4</b></span><span>مكتملة ومعتمدة: <b>1</b></span><span>طلاب بلا درجات: <b>47</b></span></div>
@@ -193,9 +193,9 @@
     if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(url).then(done, fallback); else fallback();
   };
   var btn = document.getElementById('inst'), st = document.getElementById('state');
-  var XPI = 'releases/moe-auto-approve-4.4.xpi';
+  var XPI = 'releases/moe-auto-approve-4.5.xpi';
   // الحالة تظهر فوراً حسب المتصفح، ولا تنتظر أي فحص شبكي
-  if (isFF) { btn.classList.remove('off'); st.textContent = 'الإصدار 4.4 — جاهزة للتثبيت'; }
+  if (isFF) { btn.classList.remove('off'); st.textContent = 'الإصدار 4.5 — جاهزة للتثبيت'; }
   else { st.textContent = 'متاحة في فايرفوكس على الحاسوب فقط'; }
   // الفحص للتحذير فقط: يعطّل الزر إن كان الملف غير موجود فعلاً (404)
   try {

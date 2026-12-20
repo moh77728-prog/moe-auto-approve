@@ -20,7 +20,7 @@
 
 أو يدوياً:
 
-1. حمّل الملف الموقَّع من Mozilla: [`releases/moe-auto-approve-4.4.xpi`](releases/moe-auto-approve-4.4.xpi) (أو من صفحة Releases).
+1. حمّل الملف الموقَّع من Mozilla: [`releases/moe-auto-approve-4.5.xpi`](releases/moe-auto-approve-4.5.xpi) (أو من صفحة Releases).
 2. افتحه في **Firefox على الحاسوب** (اسحبه إلى نافذة المتصفح) ثم اضغط «إضافة».
 3. افتح صفحة «الاعتماد الداخلي للمدرسة»، ستظهر دائرة زرقاء عليها رقم الإصدار.
 
