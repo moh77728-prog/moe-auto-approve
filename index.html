@@ -93,7 +93,7 @@
       <p>تثبيت مرة واحدة بدون أي برنامج آخر. اضغط الزر ثم وافق على «إضافة». وإن ظهر شريط «منع الموقع من تثبيت البرامج» فاضغط «السماح»، ويظهر مرة واحدة فقط.</p>
       <div class="install">
         <a class="btn off" id="inst" href="releases/moe-auto-approve-4.4.xpi">ثبّت الإضافة</a>
-        <span class="state" id="state">جارٍ التحقق…</span>
+        <span class="state" id="state"></span>
       </div>
     </div></div>
   </div>
@@ -193,13 +193,16 @@
     if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(url).then(done, fallback); else fallback();
   };
   var btn = document.getElementById('inst'), st = document.getElementById('state');
-  fetch('releases/moe-auto-approve-4.4.xpi', { method: 'HEAD', cache: 'no-store' }).then(function (r) {
-    var ct = r.headers.get('content-type') || '';
-    if (r.ok && ct.indexOf('html') < 0) {
-      st.textContent = isFF ? 'جاهزة للتثبيت' : 'متاحة في فايرفوكس على الحاسوب فقط';
-      if (isFF) btn.classList.remove('off');
-    } else { st.textContent = 'قيد التجهيز — ستتوفر قريباً'; }
-  }).catch(function () { st.textContent = 'قيد التجهيز — ستتوفر قريباً'; });
+  var XPI = 'releases/moe-auto-approve-4.4.xpi';
+  // الحالة تظهر فوراً حسب المتصفح، ولا تنتظر أي فحص شبكي
+  if (isFF) { btn.classList.remove('off'); st.textContent = 'الإصدار 4.4 — جاهزة للتثبيت'; }
+  else { st.textContent = 'متاحة في فايرفوكس على الحاسوب فقط'; }
+  // الفحص للتحذير فقط: يعطّل الزر إن كان الملف غير موجود فعلاً (404)
+  try {
+    fetch(XPI, { method: 'HEAD', cache: 'no-store' }).then(function (r) {
+      if (r.status === 404) { btn.classList.add('off'); st.textContent = 'قيد التجهيز — ستتوفر قريباً'; }
+    }).catch(function () {});
+  } catch (e) {}
 })();
 </script>
 </body>
