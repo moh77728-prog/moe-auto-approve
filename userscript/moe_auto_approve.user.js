@@ -1,8 +1,8 @@
 // ==UserScript==
 // @name         اعتماد النتيجة تلقائياً لكل المواد + تقرير غير المعتمد
 // @namespace    moe-auto-approve
-// @author       محمد البوسعيدي — أخصائي أنظمة مدرسية
-// @version      4.4
+// @author       برمجة وتطوير — محمد سالم البوسعيدي — أخصائي أنظمة مدرسية
+// @version      4.5
 // @description  الضغط على "اعتمد النتيجة" لكل المواد في صفحة الاعتماد الداخلي للمدرسة، والضغط "نعم" على رسالة عدم اكتمال الدرجات، ثم تقرير بالمواد التي لم تعتمد
 // @match        *://moe.gov.om/*SchoolInternalApproval.aspx*
 // @match        *://*.moe.gov.om/*SchoolInternalApproval.aspx*
@@ -85,8 +85,9 @@
     })();
     return;
   }
-  const VERSION = '4.4';
-  const AUTHOR = 'إعداد: محمد البوسعيدي — أخصائي أنظمة مدرسية';
+  const VERSION = '4.5';
+  const CREDIT = ['برمجة وتطوير', 'محمد سالم البوسعيدي', 'أخصائي أنظمة مدرسية'];
+  const AUTHOR = CREDIT.join(' — ');
   const KEY = 'moeAutoApprove';
   const REPORT = 'moeAutoApproveReport';
   const GRID = '[id$="schoolApprovalsGridView"]';
@@ -317,14 +318,14 @@
   const xesc = (x) => String(x).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
   const colL = (i) => { let n = i + 1, r = ''; while (n > 0) { const m = (n - 1) % 26; r = String.fromCharCode(65 + m) + r; n = Math.floor((n - 1) / 26); } return r; };
   // data: مصفوفة صفوف، styles: رقم النمط لكل صف (0 عادي،1 رأس،2 صف الصف،3 كثير،4 قليل،5 مجموع)، cellSt: نمط لكل خلية اختياري
-  function buildXlsxData(data, rowSt, cellSt, widths) {
+  function buildXlsxData(data, rowSt, cellSt, widths, merges) {
     const cell = (v, ref, st) => (v === '' || v == null ? '<c r="' + ref + '" s="' + st + '"/>' : typeof v === 'number' ? '<c r="' + ref + '" s="' + st + '"><v>' + v + '</v></c>' : '<c r="' + ref + '" s="' + st + '" t="inlineStr"><is><t>' + xesc(v) + '</t></is></c>');
     const sd = data.map((row, i) => '<row r="' + (i + 1) + '">' + row.map((v, j) => cell(v, colL(j) + (i + 1), (cellSt && cellSt[i] && cellSt[i][j]) || (rowSt && rowSt[i]) || 0)).join('') + '</row>').join('');
     const cols = (widths || []).map((w, i) => '<col min="' + (i + 1) + '" max="' + (i + 1) + '" width="' + w + '" customWidth="1"/>').join('');
-    const sheet = '<?xml version="1.0" encoding="UTF-8" standalone="yes"?><worksheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main"><sheetViews><sheetView rightToLeft="1" workbookViewId="0"/></sheetViews><cols>' + cols + '</cols><sheetData>' + sd + '</sheetData></worksheet>';
+    const sheet = '<?xml version="1.0" encoding="UTF-8" standalone="yes"?><worksheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main"><sheetViews><sheetView rightToLeft="1" workbookViewId="0"/></sheetViews><cols>' + cols + '</cols><sheetData>' + sd + '</sheetData>' + (merges && merges.length ? '<mergeCells count="' + merges.length + '">' + merges.map((m) => '<mergeCell ref="' + m + '"/>').join('') + '</mergeCells>' : '') + '</worksheet>';
     const fill = (c) => '<fill><patternFill patternType="solid"><fgColor rgb="FF' + c + '"/></patternFill></fill>';
     const xf = (f, b) => '<xf numFmtId="0" fontId="' + b + '" fillId="' + f + '" borderId="1" xfId="0" applyFont="1" applyFill="1" applyBorder="1" applyAlignment="1"><alignment horizontal="center" vertical="center"/></xf>';
-    const styles = '<?xml version="1.0" encoding="UTF-8" standalone="yes"?><styleSheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main"><fonts count="2"><font><sz val="11"/><name val="Arial"/></font><font><b/><sz val="11"/><name val="Arial"/></font></fonts><fills count="7"><fill><patternFill patternType="none"/></fill><fill><patternFill patternType="gray125"/></fill>' + fill('D9D9D9') + fill('DBEAFE') + fill('F8B4B4') + fill('FDE68A') + fill('E5E7EB') + '</fills><borders count="2"><border/><border><left style="thin"><color rgb="FF999999"/></left><right style="thin"><color rgb="FF999999"/></right><top style="thin"><color rgb="FF999999"/></top><bottom style="thin"><color rgb="FF999999"/></bottom></border></borders><cellStyleXfs count="1"><xf numFmtId="0" fontId="0" fillId="0" borderId="0"/></cellStyleXfs><cellXfs count="6">' + xf(0, 0) + xf(2, 1) + xf(3, 1) + xf(4, 0) + xf(5, 0) + xf(6, 1) + '</cellXfs><cellStyles count="1"><cellStyle name="Normal" xfId="0" builtinId="0"/></cellStyles></styleSheet>';
+    const styles = '<?xml version="1.0" encoding="UTF-8" standalone="yes"?><styleSheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main"><fonts count="2"><font><sz val="11"/><name val="Arial"/></font><font><b/><sz val="11"/><name val="Arial"/></font></fonts><fills count="7"><fill><patternFill patternType="none"/></fill><fill><patternFill patternType="gray125"/></fill>' + fill('D9D9D9') + fill('DBEAFE') + fill('F8B4B4') + fill('FDE68A') + fill('E5E7EB') + '</fills><borders count="2"><border/><border><left style="thin"><color rgb="FF999999"/></left><right style="thin"><color rgb="FF999999"/></right><top style="thin"><color rgb="FF999999"/></top><bottom style="thin"><color rgb="FF999999"/></bottom></border></borders><cellStyleXfs count="1"><xf numFmtId="0" fontId="0" fillId="0" borderId="0"/></cellStyleXfs><cellXfs count="8">' + xf(0, 0) + xf(2, 1) + xf(3, 1) + xf(4, 0) + xf(5, 0) + xf(6, 1) + '<xf numFmtId="0" fontId="1" fillId="0" borderId="0" xfId="0" applyFont="1" applyAlignment="1"><alignment horizontal="center" vertical="center"/></xf><xf numFmtId="0" fontId="0" fillId="0" borderId="0" xfId="0" applyFont="1" applyAlignment="1"><alignment horizontal="center" vertical="center"/></xf>' + '</cellXfs><cellStyles count="1"><cellStyle name="Normal" xfId="0" builtinId="0"/></cellStyles></styleSheet>';
     return zipStore([
       ['[Content_Types].xml', '<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="xml" ContentType="application/xml"/><Override PartName="/xl/workbook.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet.main+xml"/><Override PartName="/xl/worksheets/sheet1.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.worksheet+xml"/><Override PartName="/xl/styles.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.styles+xml"/></Types>'],
       ['_rels/.rels', '<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/officeDocument" Target="xl/workbook.xml"/></Relationships>'],
@@ -333,11 +334,6 @@
       ['xl/styles.xml', styles],
       ['xl/worksheets/sheet1.xml', sheet],
     ]);
-  }
-  // الجدول المفصل (صف واحد لكل صف/شعبة/مادة)
-  function buildXlsx(rows) {
-    const data = [['الصف', 'الشعبة', 'المادة', 'عدد الطلاب']].concat(rows.map((r) => [r.grade, r.section, r.subject, r.count]));
-    return buildXlsxData(data, { 0: 1 }, null, [16, 10, 28, 14]);
   }
   // التقرير التجميعي: مادة × شعب
   function matrixOf(rows) {
@@ -368,7 +364,138 @@
     return Object.keys(last).sort((x, y) => last[y] - last[x]);
   };
   const safeName = (t) => String(t).replace(/[^\u0600-\u06FFa-zA-Z0-9 ._-]/g, '').trim().replace(/\s+/g, '_');
-  const STAT_L = { 'لم تُفحص': 'لم تُفحص', 'اعتمدت': 'اعتُمدت الآن', 'معتمدة مسبقاً': 'مكتملة ومعتمدة', 'مكتملة غير معتمدة': 'مكتملة لكن غير معتمدة' };
+  // تسميات الحالات في التقرير (المفاتيح المخزّنة لا تتغير)
+  const STAT_L = { 'لم تُفحص': 'لم تُفحص', 'اعتمدت': 'اكتملت الآن', 'معتمدة مسبقاً': 'مكتملة مسبقاً', 'مكتملة غير معتمدة': 'مكتملة لكن غير معتمدة' };
+  const STAT_ORDER = ['لم تُفحص', 'اكتملت الآن', 'مكتملة مسبقاً', 'مكتملة لكن غير معتمدة'];
+  const esc = (x) => String(x == null ? '' : x).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+
+  // ---- بيانات المدرسة: تُقرأ من صفحة البوابة (لا يوجد اسم ثابت داخل الأداة) ----
+  const SCH_K = 'moeAAschool';
+  function labelSel(label) {
+    const els = [...document.querySelectorAll('td,th,label,span')];
+    for (const e of els) {
+      if (e.children.length > 2) continue;
+      const t = norm(e.textContent).trim().replace(/[:：]\s*$/, '').trim();
+      if (t !== label) continue;
+      const row = e.closest('tr') || e.parentElement; if (!row) continue;
+      const all = [...row.querySelectorAll('select')];
+      const sel = all.find((x) => e.compareDocumentPosition(x) & Node.DOCUMENT_POSITION_FOLLOWING) || all[0];
+      if (sel && sel.selectedIndex >= 0) { const v = sel.options[sel.selectedIndex].text.trim(); if (v && !/^[-—\s]+$/.test(v) && !/^(اختر|--)/.test(v)) return v; }
+    }
+    return '';
+  }
+  function schoolInfo() {
+    let sc = labelSel('المدرسة'), rg = labelSel('المنطقة التعليمية'), wl = labelSel('الولاية'), yr = labelSel('العام الدراسي');
+    if (sc || rg || wl || yr) {
+      const o = { sc, rg, wl, yr }; try { localStorage.setItem(SCH_K, JSON.stringify(o)); } catch (e) { /* ignore */ }
+    } else { try { const o = JSON.parse(localStorage.getItem(SCH_K)); if (o) { sc = o.sc; rg = o.rg; wl = o.wl; yr = o.yr; } } catch (e) { /* ignore */ } }
+    const school = sc ? (/^مدرسة/.test(sc) ? sc : 'مدرسة ' + sc) : '';
+    const ys = (String(yr || '').match(/\d{4}/g) || []).map(Number).sort((a, b) => a - b);
+    const year = ys.length >= 2 ? ys[0] + '/' + ys[1] : ys.length === 1 ? String(ys[0]) : '';
+    const line = [rg, wl ? (/^ولاية/.test(wl) ? wl : 'ولاية ' + wl) : '', year ? 'العام الدراسي ' + year : ''].filter(Boolean).join(' — ');
+    return { school, line };
+  }
+  const todayStr = () => { const d = new Date(), p = (n) => (n < 10 ? '0' : '') + n; return p(d.getDate()) + '/' + p(d.getMonth() + 1) + '/' + d.getFullYear(); };
+
+  // ---- بيانات التقرير لسياق واحد ----
+  function reportData(key) {
+    const all = loadAll().filter((r) => r.context === key);
+    const rows2 = flatRows(all);
+    const nOf = (st) => all.filter((r) => r.status === st).length;
+    const okRows = all.filter((r) => STAT_L[r.status]).map((r) => [gradeOf(r.context), r.subject, STAT_L[r.status]]);
+    okRows.sort((x, y) => STAT_ORDER.indexOf(x[2]) - STAT_ORDER.indexOf(y[2]) || x[1].localeCompare(y[1], 'ar'));
+    return {
+      key, all, rows2, okRows, M: matrixOf(rows2),
+      total: rows2.reduce((t, r) => t + (+r.count || 0), 0),
+      unscanned: all.filter((r) => r.status === 'لم تُفحص').map((r) => r.subject),
+      revOk: all.filter((r) => r.rev === 'ok').map((r) => r.subject),
+      revFail: all.filter((r) => r.rev === 'fail').map((r) => r.subject),
+      counts: { inc: nOf('لم تعتمد'), now: nOf('اعتمدت'), pre: nOf('معتمدة مسبقاً'), nap: nOf('مكتملة غير معتمدة'), uns: nOf('لم تُفحص') },
+    };
+  }
+  const countsText = (D) => 'ناقصة: ' + D.counts.inc + ' | اكتملت الآن: ' + D.counts.now + ' | مكتملة مسبقاً: ' + D.counts.pre + ' | مكتملة لكن غير معتمدة: ' + D.counts.nap + (D.counts.uns ? ' | لم تُفحص: ' + D.counts.uns : '') + ' | طلاب غير مدخلة درجاتهم: ' + D.total;
+  function matrixHtml(M, fs, border) {
+    const bg = { 1: '#d9d9d9', 2: '#dbeafe', 5: '#e5e7eb' };
+    return '<table border=1 cellpadding=2 style="border-collapse:collapse;width:100%;text-align:center;font-size:' + fs + 'px">' +
+      M.data.map((row, i) => '<tr>' + row.map((v, j) => {
+        const st = (M.cellSt[i] && M.cellSt[i][j]) || M.rowSt[i] || 0;
+        const col = st === 3 ? '#f8b4b4' : st === 4 ? '#fde68a' : (bg[st] || '');
+        const bold = M.rowSt[i] ? 'font-weight:bold;' : '';
+        if (M.rowSt[i] === 2 && j === 0) return '<td colspan=2 style="background:' + col + ';' + bold + '">' + esc(v) + '</td>';
+        if (M.rowSt[i] === 2 && j === 1) return '';
+        return '<td style="background:' + col + ';' + bold + '">' + esc(v) + '</td>';
+      }).join('') + '</tr>').join('') + '</table>';
+  }
+  const LEGEND = '<span style="background:#f8b4b4;padding:0 6px">6 طلبة فأكثر</span> <span style="background:#fde68a;padding:0 6px">من 1 إلى 5</span> الخلية الفارغة: الشعبة مكتملة';
+  const listHtml = (rows2, fs) => '<table border=1 cellpadding=3 style="border-collapse:collapse;width:100%;text-align:center;font-size:' + fs + 'px"><tr><th>الصف</th><th>الشعبة</th><th>المادة</th><th>عدد الطلاب</th></tr>' +
+    rows2.map((r) => '<tr><td>' + esc(r.grade) + '</td><td>' + esc(r.section) + '</td><td>' + esc(r.subject) + '</td><td>' + (r.count === '' ? esc(r.note || '—') : r.count) + '</td></tr>').join('') + '</table>';
+  const restHtml = (okRows, fs) => '<table border=1 cellpadding=2 style="border-collapse:collapse;width:100%;text-align:center;font-size:' + fs + 'px"><tr style="background:#d1fae5"><th>الصف</th><th>المادة</th><th>الحالة</th></tr>' +
+    okRows.map((x) => '<tr><td>' + esc(x[0]) + '</td><td>' + esc(x[1]) + '</td><td>' + esc(x[2]) + '</td></tr>').join('') + '</table>';
+  const revNote = (D) => (D.revOk.length ? '<div style="margin:6px 0;font-size:12px">أُلغي اعتماد ' + D.revOk.length + ' مادة اعتُمدت أثناء الفحص (' + esc(D.revOk.join('، ')) + ') وعادت إلى «مكتملة لكن غير معتمدة» في البوابة.</div>' : '') +
+    (D.revFail.length ? '<div style="margin:6px 0;font-size:12px;color:#b91c1c"><b>تنبيه:</b> تعذّر إلغاء اعتماد: ' + esc(D.revFail.join('، ')) + ' — ما زالت معتمدة، ألغِ اعتمادها يدوياً إن لزم.</div>' : '');
+
+  // ---- ملفات Excel: ترويسة المدرسة والاعتماد ثم الجدول ----
+  function xlWithHeader(title, data, rowSt, cellSt, widths) {
+    const si = schoolInfo();
+    const head = [si.school, si.line, CREDIT[0], CREDIT[1], CREDIT[2], title, ''].filter((x, i) => x !== '' || i === 6);
+    const hs = []; // أنماط: 6 عريض بلا حدود، 7 عادي بلا حدود
+    const hdrRows = head.map((h, i) => { hs.push(i === 0 || h === title ? 6 : 7); return [h]; });
+    const n = hdrRows.length, nc = Math.max.apply(null, data.map((r) => r.length).concat([4]));
+    const R = {}, C = {};
+    hdrRows.forEach((r, i) => { R[i] = hs[i]; });
+    Object.keys(rowSt || {}).forEach((k) => { R[+k + n] = rowSt[k]; });
+    Object.keys(cellSt || {}).forEach((k) => { C[+k + n] = cellSt[k]; });
+    const merges = []; hdrRows.forEach((r, i) => { if (r[0] !== '') merges.push('A' + (i + 1) + ':' + colL(nc - 1) + (i + 1)); });
+    return buildXlsxData(hdrRows.concat(data), R, C, widths, merges);
+  }
+  // الجدول المفصل (صف واحد لكل صف/شعبة/مادة)
+  function buildXlsxList(rows, title) {
+    const data = [['الصف', 'الشعبة', 'المادة', 'عدد الطلاب']].concat(rows.map((r) => [r.grade, r.section, r.subject, r.count]));
+    return xlWithHeader(title, data, { 0: 1 }, null, [16, 10, 28, 14]);
+  }
+
+  // ---- تقارير PDF: صفحة طباعة A4 أفقية، والمستخدم يحفظها PDF من نافذة الطباعة ----
+  const PCSS = '@page{size:A4 landscape;margin:10mm}*{box-sizing:border-box}body{font-family:Tahoma,Arial,"Segoe UI",sans-serif;color:#111;margin:0;font-size:12px;-webkit-print-color-adjust:exact;print-color-adjust:exact}' +
+    '.pg{page-break-after:always}.pg:last-child{page-break-after:auto}.hd{text-align:center;border-bottom:2px solid #0f766e;padding-bottom:6px;margin-bottom:8px}' +
+    '.sc{font-size:20px;font-weight:bold}.rg{font-size:12px;color:#333;margin-top:2px}.cr{font-size:10px;color:#555;margin-top:5px;line-height:1.55}' +
+    'h2{font-size:15px;margin:8px 0 4px;color:#0f766e}.meta{font-size:12px;margin:3px 0 8px}table{border-collapse:collapse}th,td{border:1px solid #888}thead{display:table-header-group}tr{page-break-inside:avoid}' +
+    '.warn{background:#fef3c7;border:1px solid #f59e0b;border-radius:6px;padding:6px;margin:6px 0;font-size:12px}.lg{font-size:11px;margin-top:4px}.bar{background:#0f766e;color:#fff;padding:8px;text-align:center;font-size:13px}@media print{.bar{display:none}}';
+  function headerHtml() {
+    const si = schoolInfo();
+    return '<div class="hd">' + (si.school ? '<div class="sc">' + esc(si.school) + '</div>' : '') + (si.line ? '<div class="rg">' + esc(si.line) + '</div>' : '') +
+      '<div class="cr">' + CREDIT.map(esc).join('<br>') + '</div></div>';
+  }
+  function pageHtml(D, kind) {
+    let h = '<div class="pg">' + headerHtml();
+    const ttl = { matrix: 'التقرير التجميعي للمواد غير المعتمدة', list: 'التقرير المفصل للمواد غير المعتمدة', rest: 'حالة بقية المواد', all: 'تقرير اعتماد النتائج' }[kind];
+    h += '<h2>' + ttl + '</h2><div class="meta"><b>' + esc(D.key) + '</b> — تاريخ التقرير: ' + todayStr() + '<br>' + countsText(D) + '</div>' + revNote(D);
+    if (D.unscanned.length) h += '<div class="warn"><b>مواد لم يتم فحصها (' + D.unscanned.length + '):</b> ' + esc(D.unscanned.join('، ')) + '</div>';
+    const noRows = '<div class="meta">لا توجد مواد ناقصة في هذا التقرير.</div>';
+    if (kind === 'matrix' || kind === 'all') h += D.rows2.length ? '<h2>المواد الناقصة حسب الشعب</h2>' + matrixHtml(D.M, 11) + '<div class="lg">' + LEGEND + '</div>' : noRows;
+    if (kind === 'list') h += D.rows2.length ? listHtml(D.rows2, 11) : noRows;
+    if (kind === 'rest' || kind === 'all') h += D.okRows.length ? '<h2>حالة بقية المواد (' + D.okRows.length + ')</h2>' + restHtml(D.okRows, 11) : (kind === 'rest' ? '<div class="meta">لا توجد مواد أخرى في هذا التقرير.</div>' : '');
+    return h + '</div>';
+  }
+  function printHtmlDoc(title, body) {
+    return '<!DOCTYPE html><html lang="ar" dir="rtl"><head><meta charset="utf-8"><title>' + esc(title) + '</title><style>' + PCSS + '</style></head><body><div class="bar">لحفظ الملف: في نافذة الطباعة اختر الوجهة «حفظ بتنسيق PDF» ثم احفظ.</div>' + body + '</body></html>';
+  }
+  function buildPrintHtml(kind, key) {
+    const keys = kind === 'allctx' ? repKeys() : [key];
+    const body = keys.map((k) => pageHtml(reportData(k), kind === 'allctx' ? 'all' : kind)).join('');
+    const nm = { matrix: 'التقرير_التجميعي', list: 'التقرير_المفصل', rest: 'حالة_بقية_المواد', allctx: 'كل_التقارير' }[kind];
+    return printHtmlDoc(nm + (kind === 'allctx' ? '' : '_' + safeName(key)), body);
+  }
+  function printPdf(kind, key) {
+    const html = buildPrintHtml(kind, key);
+    const url = URL.createObjectURL(new Blob([html], { type: 'text/html;charset=utf-8' }));
+    const w = origOpen.call(window, url, '_blank');
+    if (!w) { alert('منع المتصفح فتح النافذة. اسمح بالنوافذ المنبثقة لهذا الموقع ثم أعد المحاولة.'); return; }
+    let done = false; const go = () => { if (done) return; done = true; try { w.focus(); w.print(); } catch (e) { /* ignore */ } };
+    try { w.addEventListener('load', () => setTimeout(go, 500)); } catch (e) { /* ignore */ }
+    setTimeout(go, 2500); setTimeout(() => URL.revokeObjectURL(url), 300000);
+  }
+  window.__moePrintHtml = buildPrintHtml; window.__moeSchool = schoolInfo;
+
   function showReport(view, key) {
     ensureUI(); openPanel(true);
     view = view === 'list' ? 'list' : 'matrix';
@@ -376,46 +503,30 @@
     if (typeof key !== 'string') key = keys.indexOf(ui.repKey) >= 0 ? ui.repKey : keys.indexOf(cur) >= 0 ? cur : keys[0];
     if (!key) { panel('لا توجد تقارير محفوظة بعد. كل تشغيل يحفظ تقريراً مستقلاً للفصل والاختبار والصف.', [['رجوع', () => showHome(), '#555']]); return; }
     ui.repKey = key; saveUI();
-    const all = loadAll().filter((r) => r.context === key);
-    const rows2 = flatRows(all);
-    const total = rows2.reduce((t, r) => t + (+r.count || 0), 0);
-    const nOf = (st) => all.filter((r) => r.status === st).length;
-    const unscanned = all.filter((r) => r.status === 'لم تُفحص').map((r) => r.subject);
-    let h = '<b>' + key + '</b><br>ناقصة: ' + nOf('لم تعتمد') + ' | اعتُمدت الآن: ' + nOf('اعتمدت') + ' | مكتملة ومعتمدة: ' + nOf('معتمدة مسبقاً') + ' | مكتملة لكن غير معتمدة: ' + nOf('مكتملة غير معتمدة') + (unscanned.length ? ' | لم تُفحص: ' + unscanned.length : '') + ' | طلاب غير مدخلة درجاتهم: ' + total + '<hr>';
-    if (unscanned.length) h += '<div style="background:#fef3c7;border:1px solid #f59e0b;border-radius:8px;padding:8px;margin-bottom:8px"><b>مواد لم يتم فحصها (' + unscanned.length + '):</b> ' + unscanned.join('، ') + '<br><small>لم تصل أسماء الطلاب لها، فلا تظهر شعبها في الجدول. أعد فحصها لتُدمج نتيجتها في هذا التقرير.</small></div>';
-    const M = matrixOf(rows2);
-    if (rows2.length && view === 'matrix') {
-      const bg = { 1: '#d9d9d9', 2: '#dbeafe', 5: '#e5e7eb' };
-      h += '<table border=1 cellpadding=2 style="border-collapse:collapse;width:100%;text-align:center;font-size:12px">' +
-        M.data.map((row, i) => '<tr>' + row.map((v, j) => {
-          const st = (M.cellSt[i] && M.cellSt[i][j]) || M.rowSt[i] || 0;
-          const col = st === 3 ? '#f8b4b4' : st === 4 ? '#fde68a' : (bg[st] || '');
-          const bold = M.rowSt[i] ? 'font-weight:bold;' : '';
-          if (M.rowSt[i] === 2 && j === 0) return '<td colspan=2 style="background:' + col + ';' + bold + '">' + v + '</td>';
-          if (M.rowSt[i] === 2 && j === 1) return '';
-          return '<td style="background:' + col + ';' + bold + '">' + v + '</td>';
-        }).join('') + '</tr>').join('') + '</table><div style="font-size:11px;margin-top:4px"><span style="background:#f8b4b4;padding:0 6px">6 طلبة فأكثر</span> <span style="background:#fde68a;padding:0 6px">من 1 إلى 5</span> الخلية الفارغة: الشعبة مكتملة</div>';
-    } else if (rows2.length) {
-      h += '<table border=1 cellpadding=3 style="border-collapse:collapse;width:100%"><tr><th>الصف</th><th>الشعبة</th><th>المادة</th><th>عدد الطلاب</th></tr>' +
-        rows2.map((r) => '<tr><td>' + r.grade + '</td><td>' + r.section + '</td><td>' + r.subject + '</td><td>' + (r.count === '' ? (r.note || '—') : r.count) + '</td></tr>').join('') + '</table>';
-    } else h += 'لا توجد مواد ناقصة في هذا التقرير.';
-    const order = ['لم تُفحص', 'اعتُمدت الآن', 'مكتملة ومعتمدة', 'مكتملة لكن غير معتمدة'];
-    const okRows = all.filter((r) => STAT_L[r.status]).map((r) => [gradeOf(r.context), r.subject, STAT_L[r.status]]);
-    okRows.sort((x, y) => order.indexOf(x[2]) - order.indexOf(y[2]) || x[1].localeCompare(y[1], 'ar'));
+    const D = reportData(key), all = D.all, rows2 = D.rows2, M = D.M, unscanned = D.unscanned, okRows = D.okRows;
+    let h = '<b>' + esc(key) + '</b><br>' + countsText(D) + '<hr>' + revNote(D);
+    if (unscanned.length) h += '<div style="background:#fef3c7;border:1px solid #f59e0b;border-radius:8px;padding:8px;margin-bottom:8px"><b>مواد لم يتم فحصها (' + unscanned.length + '):</b> ' + esc(unscanned.join('، ')) + '<br><small>لم تصل أسماء الطلاب لها، فلا تظهر شعبها في الجدول. أعد فحصها لتُدمج نتيجتها في هذا التقرير.</small></div>';
+    if (rows2.length && view === 'matrix') h += matrixHtml(M, 12) + '<div style="font-size:11px;margin-top:4px">' + LEGEND + '</div>';
+    else if (rows2.length) h += listHtml(rows2, 13);
+    else h += 'لا توجد مواد ناقصة في هذا التقرير.';
     if (okRows.length) {
-      h += '<hr><b>حالة بقية المواد (' + okRows.length + ')</b><table border=1 cellpadding=2 style="border-collapse:collapse;width:100%;text-align:center;font-size:12px"><tr style="background:#d1fae5"><th>الصف</th><th>المادة</th><th>الحالة</th></tr>' +
-        okRows.map((x) => '<tr><td>' + x[0] + '</td><td>' + x[1] + '</td><td>' + x[2] + '</td></tr>').join('') + '</table>';
+      h += '<hr><b>حالة بقية المواد (' + okRows.length + ')</b>' + restHtml(okRows, 12);
       M.data.push(['']); M.data.push(['حالة بقية المواد', '', '']); M.rowSt[M.data.length - 1] = 2; M.data.push(['الصف', 'المادة', 'الحالة']); M.rowSt[M.data.length - 1] = 1;
       okRows.forEach((x) => M.data.push(x));
     }
     const other = all.filter((r) => ['لم تعتمد', 'لم تُفحص', 'اعتمدت', 'معتمدة مسبقاً', 'مكتملة غير معتمدة'].indexOf(r.status) < 0);
-    if (other.length) h += '<hr>تحتاج مراجعة: ' + other.map((r) => r.subject + ' (' + r.status + ')').join('، ');
+    if (other.length) h += '<hr>تحتاج مراجعة: ' + other.map((r) => esc(r.subject + ' (' + r.status + ')')).join('، ');
     const dl = (blob, name) => { const a2 = document.createElement('a'); a2.href = URL.createObjectURL(blob); a2.download = name; document.body.appendChild(a2); a2.click(); a2.remove(); };
     const fn = safeName(key);
+    const PC = '#7c3aed';
     panel(h, [
       ...(unscanned.length ? [['إعادة فحص المواد غير المفحوصة (' + unscanned.length + ')', () => rescan(key), '#b45309']] : []),
-      ['تصدير Excel (تجميعي)', () => dl(buildXlsxData(M.data, M.rowSt, M.cellSt, [34, 24, 10].concat(M.secs.map(() => 7))), 'التقرير_التجميعي_' + fn + '.xlsx'), '#047857'],
-      ['تصدير Excel (مفصل)', () => dl(buildXlsx(rows2), 'تقرير_مفصل_' + fn + '.xlsx'), '#047857'],
+      ['تصدير Excel (تجميعي)', () => dl(xlWithHeader(key, M.data, M.rowSt, M.cellSt, [34, 24, 10].concat(M.secs.map(() => 7))), 'التقرير_التجميعي_' + fn + '.xlsx'), '#047857'],
+      ['تصدير Excel (مفصل)', () => dl(buildXlsxList(rows2, key), 'تقرير_مفصل_' + fn + '.xlsx'), '#047857'],
+      ['PDF تجميعي', () => printPdf('matrix', key), PC],
+      ['PDF مفصل', () => printPdf('list', key), PC],
+      ['PDF حالة بقية المواد', () => printPdf('rest', key), PC],
+      ['PDF لكل التقارير المحفوظة (' + keys.length + ')', () => printPdf('allctx', key), PC],
       [view === 'matrix' ? 'عرض الجدول المفصل' : 'عرض التجميعي', () => showReport(view === 'matrix' ? 'list' : 'matrix', key)],
       ['حذف هذا التقرير', () => { if (confirm('حذف تقرير: ' + key + ' ؟')) { saveAll(loadAll().filter((r) => r.context !== key)); ui.repKey = null; showReport(); } }, '#b91c1c'],
       ['رجوع', () => showHome(), '#555'],
@@ -552,7 +663,7 @@
     body.appendChild(seg);
     const chosen = rs.filter((r) => homeSel.has(r.subject));
     const act = chosen.filter((r) => todoFor(mode, r)).length;
-    const hint = mode === 'cancel' ? 'يُلغى اعتماد المكتملة والمعتمدة فقط.' : mode === 'scan' ? 'يُضغط على «لم تُعالَج بعد» فقط، وتُسجَّل بقية المواد بحالتها دون ضغط.' : 'يُضغط على غير المعتمدة فقط، والمعتمدة لا يُضغط عليها.';
+    const hint = mode === 'cancel' ? 'يُلغى اعتماد المكتملة والمعتمدة فقط.' : mode === 'scan' ? 'يُضغط على «لم تُعالَج بعد» فقط، وتُسجَّل بقية المواد بحالتها دون ضغط. وما اعتمده التقرير أثناء الفحص يُلغى اعتماده قبل نهاية التقرير.' : 'يُضغط على غير المعتمدة فقط، والمعتمدة لا يُضغط عليها.';
     body.appendChild(mk('div', 'font-size:12px;color:#475569;margin:8px 0', 'المختار: ' + chosen.length + ' | سيُضغط على: ' + act + ' — ' + hint));
     const go = mk('button', 'width:100%;background:#111827;height:38px', mode === 'cancel' ? 'ابدأ إلغاء الاعتماد' : mode === 'scan' ? 'ابدأ التقرير' : 'ابدأ الاعتماد'); go.className = 'btn'; go.style.margin = '0'; go.type = 'button';
     go.onclick = () => {
@@ -690,6 +801,29 @@
       const all = loadAll().filter((x) => !(x.context === s.context && x.subject === subject));
       all.push({ context: s.context, subject, status, sections: sections || '' });
       saveAll(all);
+      if (status === 'اعتمدت') { s.approvedNow = s.approvedNow || []; if (s.approvedNow.indexOf(subject) < 0) s.approvedNow.push(subject); }
+    };
+    const markRev = (subject, v) => { const all = loadAll(); const r = all.find((x) => x.context === s.context && x.subject === subject); if (r) { r.rev = v; saveAll(all); } };
+    // في وضع التقرير: نعيد المواد التي اعتمدها التشغيل إلى حالتها (إلغاء الاعتماد) ثم نعرض التقرير
+    const revertAndFinish = async () => {
+      let t = load() || s; t.phase = 'revert'; save(t);
+      const names = (t.approvedNow || []).filter((n) => !(t.revDone || {})[n]);
+      for (const n of names) {
+        let ok = false;
+        for (let a = 0; a < 3 && !ok; a++) {
+          t = load(); if (!t || !t.running) return;
+          const r = rows().find((x) => x.subject === n);
+          if (!r) { await sleep(1000); continue; }
+          if (!isApproved(r)) { ok = true; break; }
+          if (!r.link) { await sleep(1000); continue; }
+          panel('جارٍ إلغاء اعتماد: <b>' + esc(n) + '</b> (' + (a + 1) + ')', [['إيقاف', stop, '#b91c1c']]);
+          r.link.click();
+          for (let i = 0; i < 30; i++) { await sleep(400); const r2 = rows().find((x) => x.subject === n); if (r2 && !isApproved(r2)) { ok = true; break; } }
+        }
+        markRev(n, ok ? 'ok' : 'fail');
+        t = load() || t; t.revDone = t.revDone || {}; t.revDone[n] = 1; save(t);
+      }
+      t = load() || s; t.running = false; t.phase = null; save(t); ui.repKey = t.context; saveUI(); showReport();
     };
     const reportOf = (subject) => {
       const k = subject.replace(/\s+/g, '');
@@ -699,6 +833,7 @@
       return null;
     };
     s.pending = s.pending || [];
+    if (s.phase === 'revert') return revertAndFinish();
     if (s.mode !== 'cancel' && !s.preDone) {
       const inSel = (r) => (s.sel || []).indexOf(r.subject) >= 0;
       rows().filter((r) => inSel(r) && cat(r) === 1).forEach((r) => record(r.subject, 'معتمدة مسبقاً'));
@@ -766,6 +901,8 @@
       const secs = Object.keys(cnt).sort((p, q) => p - q).map((k) => k + ' (' + cnt[k] + ')').join('، ');
       if (rr) record(sub, 'لم تعتمد', secs); else record(sub, 'لم تُفحص', 'لم يصل تقرير أسماء الطلاب');
     });
+    save(s);
+    if (s.mode === 'scan' && (s.approvedNow || []).length) return revertAndFinish();
     s.running = false; save(s); ui.repKey = s.context; saveUI(); showReport();
   }
 
@@ -773,7 +910,7 @@
   function start(mode, names, info) {
     clearReports();
     openPanel(true);
-    save({ running: true, mode: mode || 'all', sel: names || [], seen: [], current: null, msg: null, count: 0, pending: [], pendingAt: {}, targets: null, clicked: {}, handled: {}, reportRows: {}, preDone: false, context: (info || ctxInfo()).key });
+    save({ running: true, mode: mode || 'all', sel: names || [], seen: [], current: null, msg: null, count: 0, pending: [], pendingAt: {}, targets: null, clicked: {}, handled: {}, reportRows: {}, preDone: false, approvedNow: [], revDone: {}, phase: null, context: (info || ctxInfo()).key });
     step();
   }
 
