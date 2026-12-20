@@ -460,7 +460,7 @@
     const noRows = '<div class="meta">لا توجد مواد ناقصة في هذا التقرير.</div>';
     if (kind === 'matrix' || kind === 'all') h += D.rows2.length ? '<h2>المواد الناقصة حسب الشعب</h2>' + matrixHtml(D.M, 11) + '<div class="lg">' + LEGEND + '</div>' : noRows;
     if (kind === 'list') h += D.rows2.length ? listHtml(D.rows2, 11) : noRows;
-    if (kind === 'rest' || kind === 'all') h += D.okRows.length ? '<h2>حالة بقية المواد (' + D.okRows.length + ')</h2>' + restHtml(D.okRows, 11) : (kind === 'rest' ? '<div class="meta">لا توجد مواد أخرى في هذا التقرير.</div>' : '');
+    if (kind === 'rest' || kind === 'all' || kind === 'matrix') h += D.okRows.length ? '<h2>حالة بقية المواد (' + D.okRows.length + ')</h2>' + restHtml(D.okRows, 11) : (kind === 'rest' ? '<div class="meta">لا توجد مواد أخرى في هذا التقرير.</div>' : '');
     return h + '</div>';
   }
   function printHtmlDoc(title, body) {
@@ -516,6 +516,7 @@
       ['PDF لكل التقارير المحفوظة (' + keys.length + ')', () => printPdf('allctx', key), PC],
       [view === 'matrix' ? 'عرض الجدول المفصل' : 'عرض التجميعي', () => showReport(view === 'matrix' ? 'list' : 'matrix', key)],
       ['حذف هذا التقرير', () => { if (confirm('حذف تقرير: ' + key + ' ؟')) { saveAll(loadAll().filter((r) => r.context !== key)); ui.repKey = null; showReport(); } }, '#b91c1c'],
+      ['حذف كل التقارير (' + keys.length + ')', () => { if (confirm('سيتم حذف جميع التقارير المحفوظة (' + keys.length + ' تقرير). هل تريد المتابعة؟')) { saveAll([]); ui.repKey = null; showReport(); } }, '#7f1d1d'],
       ['رجوع', () => showHome(), '#555'],
     ]);
     if (keys.length > 1) {
@@ -535,7 +536,7 @@
     const present = rows().map((r) => r.subject);
     const chosen = names.filter((n) => present.indexOf(n) >= 0);
     if (!chosen.length) { panel('لم أجد هذه المواد في الجدول الحالي. اضغط «عرض» ثم أعد المحاولة.', [back]); return; }
-    start('all', chosen, info);
+    start('all', chosen, info, true);
   }
 
   // ===== الشاشة الرئيسية: القوائم والمواد والوضع =====
@@ -894,8 +895,9 @@
   }
 
   function stop() { const s = load(); if (s) { s.running = false; save(s); } panel('تم الإيقاف.', [['عرض التقرير', () => showReport()], ['رجوع', () => showHome(), '#555']]); }
-  function start(mode, names, info) {
+  function start(mode, names, info, keep) {
     clearReports();
+    if (!keep && mode !== 'cancel') { const k = (info || ctxInfo()).key; saveAll(loadAll().filter((r) => r.context !== k)); }
     openPanel(true);
     save({ running: true, mode: mode || 'all', sel: names || [], seen: [], current: null, msg: null, count: 0, pending: [], pendingAt: {}, targets: null, clicked: {}, handled: {}, reportRows: {}, preDone: false, approvedNow: [], revDone: {}, phase: null, context: (info || ctxInfo()).key });
     step();
